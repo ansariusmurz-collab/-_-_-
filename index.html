@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Лингвистический Квест</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+        }
+
+        body, html {
+            width: 100%;
+            height: 100%;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: #121214;
+            color: #ffffff;
+            overflow: hidden;
+        }
+
+        .game-container {
+            max-width: 480px;
+            width: 100%;
+            height: 100%;
+            margin: 0 auto;
+            position: relative;
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            transition: background-image 0.5s ease;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 0 20px rgba(0,0,0,0.8);
+        }
+
+        .overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.55);
+            z-index: 0;
+        }
+
+        .screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 20px;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+            z-index: 1;
+        }
+
+        .screen.active {
+            opacity: 1;
+            pointer-events: auto;
+            z-index: 2;
+        }
+
+        .content-wrap {
+            position: relative;
+            z-index: 2;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .top-wrap {
+            margin-top: 10px;
+        }
+
+        .bottom-wrap {
+            margin-bottom: 10px;
+            width: 100%;
+        }
+
+        h1 {
+            font-size: 24px;
+            text-align: center;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.6);
+        }
+
+        .subtitle {
+            font-size: 13px;
+            text-align: center;
+            color: #b3b3b3;
+            margin-top: 4px;
+        }
+
+        .section-title {
+            font-size: 14px;
+            text-transform: uppercase;
+            color: #ff9800;
+            font-weight: 700;
+            margin: 15px 0 8px 0;
+            align-self: flex-start;
+            letter-spacing: 0.5px;
+        }
+
+        .quest-text {
+            font-size: 17px;
+            line-height: 1.45;
+            text-align: center;
+            background: #1a1a1f; 
+            padding: 20px;
+            border-radius: 16px;
+            border: 1px solid rgba(255,255,255,0.15);
+            margin-top: 25px;
+            width: 100%;
+        }
+
+        .promo-header {
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 15px;
+        }
+
+        .btn-share, .tg-link {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            height: 42px;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 13px;
+            text-decoration: none;
+            cursor: pointer;
+            border: none;
+        }
+
+        .btn-share {
+            background: #ffffff;
+            color: #121214;
+            flex: 1;
+        }
+
+        .tg-link {
+            background: #24A1DE;
+            color: #ffffff;
+            padding: 0 14px;
+            gap: 6px;
+        }
+
+        .tg-icon {
+            width: 18px;
+            height: 18px;
+            fill: currentColor;
+        }
+
+        .select-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            width: 100%;
+        }
+
+        .grid-btn {
+            width: 100%;
+            padding: 14px 16px;
+            border-radius: 10px;
+            border: 1px solid rgba(255,255,255,0.2);
+            background: #232329; 
+            color: #dddddd;
+            font-size: 15px;
+            font-weight: 600;
+            text-align: left;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .grid-btn.selected {
+            background: #ff9800; 
+            border-color: #ff9800;
+            color: #121214;
+        }
+
+        .btn-start {
+            width: 100%;
+            padding: 15px;
+            border-radius: 12px;
+            background: #4caf50;
+            color: #fff;
+            font-size: 16px;
+            font-weight: 700;
+            border: none;
+            cursor: pointer;
+            margin-top: 20px;
+            box-shadow: 0 4px 15px rgba(76, 175, 80, 0.3);
+        }
+
+        .choices-container {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            width: 100%;
+            margin-top: 20px;
+        }
+
+        .choice-btn {
+            width: 100%;
+            padding: 15px 18px;
+            border-radius: 12px;
+            border: 1px solid rgba(255,255,255,0.15);
+            background: #25252b; 
+            color: #fff;
+            font-size: 15px;
+            text-align: left;
+            cursor: pointer;
+        }
+
+        .choice-btn:hover {
+            background: #2f2f37;
+        }
+
+        .author-tag {
+            font-size: 11px;
+            color: rgba(255, 255, 255, 0.35);
+            text-align: center;
+            letter-spacing: 0.5px;
+            font-family: monospace;
+            margin-top: 12px;
+        }
+
+        .result-box {
+            background: #1a1a1f;
+            border: 1px solid rgba(255,255,255,0.15);
+            padding: 24px;
+            border-radius: 16px;
+            text-align: center;
+            margin-top: 30px;
+            width: 100%;
+        }
+
+        .score-num {
+            font-size: 42px;
+            font-weight: 800;
+            margin: 10px 0;
+        }
+
+        .btn-restart {
+            width: 100%;
+            padding: 14px;
+            border-radius: 10px;
+            background: #2d2d35;
+            color: #fff;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 12px;
+        }
+
+        /* Окно уведомления на 2.5 секунды */
+        .custom-alert {
+            position: absolute;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-20px);
+            background: #d32f2f;
+            color: #ffffff;
+            padding: 14px 20px;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 600;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
+            z-index: 100;
+            width: calc(100% - 40px);
+            max-width: 440px;
+            text-align: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease, transform 0.3s ease;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .custom-alert.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="game-container" id="gameContainer">
+        <div class="overlay"></div>
+
+        <!-- УВЕДОМЛЕНИЕ -->
+        <div class="custom-alert" id="customAlert">Сначала поделись проектом!</div>
+
+        <!-- ГЛАВНЫЙ ЭКРАН -->
+        <div class="screen active" id="mainScreen">
+            <div class="content-wrap top-wrap">
+                <div class="promo-header">
+                    <button class="btn-share" onclick="shareGame()">Переслать квест</button>
+                    <a href="https://t.me/Muslim_and_IT" target="_blank" class="tg-link">
+                        <svg class="tg-icon" viewBox="0 0 24 24">
+                            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.64 6.8c-.15 1.58-.8 5.42-1.13 7.19-.14.75-.42 1-.68 1.03-.58.05-1.02-.38-1.58-.75-.88-.58-1.38-.94-2.23-1.5-1-.65-.35-1 .22-1.62.15-.15 2.7-2.46 2.75-2.67.01-.03.01-.15-.06-.21-.07-.06-.17-.04-.25-.02-.11.02-1.84 1.16-5.2 3.43-.49.34-.94.5-1.34.49-.45-.01-1.3-.25-1.94-.46-.78-.26-1.4-.4-1.35-.85.03-.24.35-.48.96-.74 3.76-1.63 6.27-2.71 7.53-3.23 3.58-1.48 4.32-1.74 4.81-1.75.11 0 .35.03.5.16.13.12.17.29.19.4z"/>
+                        </svg>
+                        Канал
+                    </a>
+                </div>
+
+                <h1>Трудности перевода</h1>
+                <p class="subtitle">Тест на реальное знание языков</p>
+            </div>
+
+            <div class="content-wrap bottom-wrap">
+                <div class="section-title">Шаг 1: Выберите уровень</div>
+                <div class="select-grid">
+                    <button class="grid-btn selected" id="sit_1" onclick="selectSituation(1)">1. Познакомиться</button>
+                    <button class="grid-btn" id="sit_2" onclick="selectSituation(2)">2. Купить молоко 🔒</button>
+                    <button class="grid-btn" id="sit_3" onclick="selectSituation(3)">3. Заказать пиццу 🔒</button>
+                </div>
+
+                <div class="section-title">Шаг 2: Выберите сложность (Язык)</div>
+                <div class="select-grid" style="flex-direction: row; gap: 6px;">
+                    <button class="grid-btn selected" id="lang_ru" onclick="selectLanguage('ru')" style="text-align:center;">Русский</button>
+                    <button class="grid-btn" id="lang_ar" onclick="selectLanguage('ar')" style="text-align:center;">Арабский</button>
+                    <button class="grid-btn" id="lang_am" onclick="selectLanguage('am')" style="text-align:center;">Амийя</button>
+                </div>
+
+                <button class="btn-start" onclick="startGame()">Начать тест</button>
+                <div class="author-tag">by MT</div>
+            </div>
+        </div>
+
+        <!-- ЭКРАН ГЕЙМПЛЕЯ -->
+        <div class="screen" id="questScreen">
+            <div class="content-wrap top-wrap">
+                <h1 id="levelTitle">Уровень</h1>
+                <div class="quest-text" id="questText">...</div>
+            </div>
+
+            <div class="content-wrap bottom-wrap">
+                <div class="choices-container" id="choicesContainer"></div>
+                <div class="author-tag">by MT</div>
+            </div>
+        </div>
+
+        <!-- ЭКРАН РЕЗУЛЬТАТОВ -->
+        <div class="screen" id="resultScreen">
+            <div class="content-wrap top-wrap">
+                <h1>Результат</h1>
+                <div class="result-box">
+                    <p id="resultStatus">...</p>
+                    <div class="score-num" id="scoreValue">0 / 1</div>
+                    <p id="resultFeedback" style="font-size: 14px; color: #e0e0e0;"></p>
+                </div>
+            </div>
+
+            <div class="content-wrap bottom-wrap">
+                <button class="btn-share" style="background:#24A1DE; color:#fff; width:100%; margin-bottom:10px; height: 48px;" onclick="shareGame()">Бросить вызов другу</button>
+                <button class="btn-restart" onclick="toMainMenu()">В главное меню</button>
+                <div class="author-tag">by MT</div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        let selectedSituation = 1;
+        let selectedLanguage = 'ru';
+        let hasShared = false; 
+        const gameContainer = document.getElementById('gameContainer');
+
+        gameContainer.style.backgroundImage = "url('фон4.png')";
+
+        const questMatrix = {
+            1: {
+                bg: "фон1.png",
+                ru: {
+                    text: "Вы хотите узнать имя человека. Какая фраза переведена и сформулирована грамматически верно?",
+                    choices: [
+                        { text: "Как тебя зовут?", correct: true, feedback: "Правильно! Стандартный и точный перевод." },
+                        { text: "Какое твоё название?", correct: false, feedback: "Ошибка! 'Название' используется только для неодушевленных предметов." },
+                        { text: "Как твоё звание?", correct: false, feedback: "Мимо! Звание бывает только у военных." }
+                    ]
+                },
+                ar: {
+                    text: "Вам нужно вежливо спросить имя у собеседника на Литературном Арабском (Фусха). Какой вариант верный?",
+                    choices: [
+                        { text: "ما اسمك؟ (Ma ismuka?)", correct: true, feedback: "Верно! Это классический точный вопрос." },
+                        { text: "ما كتابك؟ (Ma kitabuka?)", correct: false, feedback: "Ошибка! Вы спросили 'Какая твоя книга?' вместо имени." },
+                        { text: "من انت؟ (Man anta?)", correct: false, feedback: "Это переводится как жесткое 'Кто ты такой?', звучит грубовато." }
+                    ]
+                },
+                am: {
+                    text: "Вы знакомитесь на улице в Каире. Как спросить парня 'Как тебя зовут?' на египетском диалекте (Амийя)?",
+                    choices: [
+                        { text: "اسمك ايه؟ (Ismak eih?)", correct: true, feedback: "Отлично! Настоящая Амийя, частица 'еих' (что) ставится в конец." },
+                        { text: "ما اسمك؟ (Ma ismuka?)", correct: false, feedback: "Это Фусха. Местные поймут, но сразу увидят, что вы иностранец из учебника." },
+                        { text: "اسمك فين؟ (Ismak fein?)", correct: false, feedback: "Ошибка! Словечко 'фейн' значит 'где'. Вы спросили 'Где твое имя?'." }
+                    ]
+                }
+            },
+            2: {
+                bg: "фон2.png",
+                ru: {
+                    text: "Вы зашли в магазин за молоком, но запутались в похожих русских словах. Что нужно сказать?",
+                    choices: [
+                        { text: "Дайте, пожалуйста, пакет молока.", correct: true, feedback: "Точно! Молоко в пакетах." },
+                        { text: "Дайте, пожалуйста, буханку молока.", correct: false, feedback: "Смешно! Буханками продают только хлеб." },
+                        { text: "Мне нужен килограмм молотка.", correct: false, feedback: "Ой! Молоток — это инструмент, им забивают гвозди." }
+                    ]
+                },
+                ar: {
+                    text: "Вы хотите купить бутылку молока на Литературном Арабском. Главное — не перепутать слова. Что выберете?",
+                    choices: [
+                        { text: "أريد الحليب (Uridu al-halib)", correct: true, feedback: "Правильно! Аль-халиб — это молоко на Фусхе." },
+                        { text: "وأريد الخبز (Uridu al-khubz)", correct: false, feedback: "Упс! Вместо молока вы случайно попросили хлеб!" },
+                        { text: "أريد الحمار (Uridu al-himar)", correct: false, feedback: "Очень грубая ошибка! Вы попросили у продавца осла." }
+                    ]
+                },
+                am: {
+                    text: "В египетском магазине вы просите пакет молока на диалекте Амийя. Какое слово используют египтяне для обычного молока?",
+                    choices: [
+                        { text: "   لبنн عايز (Ayiz laban)", correct: true, feedback: "Браво! В Египте слово 'лабан' означает именно молоко, хотя в других странах это кефир!" },
+                        { text: "عايز عيش (Ayiz eish)", correct: false, feedback: "Ошиблись! Словом 'эйш' в Египте называют хлеб." },
+                        { text: "عايزз حليب (Ayiz halib)", correct: false, feedback: "В Египте 'халиб' говорят редко, чаще используют слово 'лабан'." }
+                    ]
+                }
+            },
+            3: {
+                bg: "фон3.png",
+                ru: {
+                    text: "Вам нужно заказать доставку пиццы на дом. Какое выражение правильное?",
+                    choices: [
+                        { text: "Я хочу заказать пиццу с доставкой.", correct: true, feedback: "Верно! Классическая фраза." },
+                        { text: "Я хочу отправить пиццу в путешествие.", correct: false, feedback: "Пицца никуда не поедет, курьер вас не понял." },
+                        { text: "Закажите мне пиццу с подставкой.", correct: false, feedback: "Подставка нужна для монитора, а для еды нужна доставка!" }
+                    ]
+                },
+                ar: {
+                    text: "Вы звоните в пиццерию и хотите сказать 'Мне нужна пицца с курицей' на Литературном Арабском. Какое слово означает грибы?",
+                    choices: [
+                        { text: "بيتزا فراخ (Pizza bil-fitr)", correct: true, feedback: "Верно! 'фарах' — это курица." },
+                        { text: "بيتزا بالفأر (Pizza bil-far)", correct: false, feedback: "Кошмар! Вы заказали пиццу с мышкой!" },
+                        { text: "بيتزا بالفلوس (Pizza bil-fulus)", correct: false, feedback: "Вы попытались заказать пиццу с деньгами." }
+                    ]
+                },
+                am: {
+                    text: "Вы звоните курьеру в Каире на Амийе. Нужно сказать: 'Доставка на дом, пожалуйста'. Как это звучит на улице?",
+                    choices: [
+                        { text: "دليفري للبيت لو سمحت (Delivery lil-beit law samaht)", correct: true, feedback: "Супер! Египтяне используют английское слово 'delivery' прямо в диалекте!" },
+                        { text: "توصيل للمنزل فورا (Tawsil lil-manzil fawran)", correct: false, feedback: "Слишком строго и книжно, оператор сразу считает ваш учебник." },
+                        { text: "سواق بره (Sawaq barra)", correct: false, feedback: "Это переводится как 'Водитель на улице', заказ вы так не оформите." }
+                    ]
+                }
+            }
+        };
+
+        function showNotification(message) {
+            const alertBox = document.getElementById('customAlert');
+            alertBox.innerText = message;
+            alertBox.style.background = "#d32f2f";
+            alertBox.classList.add('show');
+
+            setTimeout(() => {
+                alertBox.classList.remove('show');
+            }, 2500);
+        }
+
+        function selectSituation(id) {
+            // Если уровень заблокирован и шеринг еще не сделан
+            if ((id === 2 || id === 3) && !hasShared) {
+                showNotification("Перешли квест другу в Telegram, чтобы открыть закрытые уровни!");
+                setTimeout(() => {
+                    shareGame();
+                }, 500);
+                return;
+            }
+
+            // Корректное переключение подсветки кнопок для ВСЕХ уровней
+            selectedSituation = id;
+            document.getElementById('sit_1').classList.toggle('selected', id === 1);
+            document.getElementById('sit_2').classList.toggle('selected', id === 2);
+            document.getElementById('sit_3').classList.toggle('selected', id === 3);
+        }
+
+        function selectLanguage(lang) {
+            selectedLanguage = lang;
+            document.getElementById('lang_ru').classList.toggle('selected', lang === 'ru');
+            document.getElementById('lang_ar').classList.toggle('selected', lang === 'ar');
+            document.getElementById('lang_am').classList.toggle('selected', lang === 'am');
+        }
+
+        function startGame() {
+            const data = questMatrix[selectedSituation];
+            const currentQuest = data[selectedLanguage];
+            
+            gameContainer.style.backgroundImage = `url('${data.bg}')`;
+            
+            const sitNames = { 1: "Познакомиться", 2: "Купить молоко", 3: "Заказать пиццу" };
+            const langNames = { ru: "Русский", ar: "Арабский", am: "Амийя" };
+            document.getElementById('levelTitle').innerText = `${sitNames[selectedSituation]} (${langNames[selectedLanguage]})`;
+            
+            document.getElementById('questText').innerText = currentQuest.text;
+            
+            const container = document.getElementById('choicesContainer');
+            container.innerHTML = '';
+            
+            currentQuest.choices.forEach(choice => {
+                const btn = document.createElement('button');
+                btn.className = 'choice-btn';
+                btn.innerText = choice.text;
+                btn.onclick = () => selectChoice(choice);
+                container.appendChild(btn);
+            });
+            
+            switchScreen('questScreen');
+        }
+
+        function selectChoice(choice) {
+            const scoreValue = document.getElementById('scoreValue');
+            const resultStatus = document.getElementById('resultStatus');
+            const resultFeedback = document.getElementById('resultFeedback');
+
+            if (choice.correct) {
+                scoreValue.innerText = "1 / 1";
+                scoreValue.style.color = "#4caf50";
+                resultStatus.innerText = "Язык сдан! 🎓";
+            } else {
+                scoreValue.innerText = "0 / 1";
+                scoreValue.style.color = "#f44336";
+                resultStatus.innerText = "Провал! 💥";
+            }
+
+            resultFeedback.innerText = choice.feedback;
+            switchScreen('resultScreen');
+        }
+
+        function toMainMenu() {
+            gameContainer.style.backgroundImage = "url('фон4.png')";
+            switchScreen('mainScreen');
+        }
+
+        function switchScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(screenId).classList.add('active');
+        }
+
+        // Прямая пересылка в Telegram через официальный t.me/share
+        function shareGame() {
+            const shareText = "Сможешь купить молоко в Каире и не заказать вместо него осла? Проверь свои знания языка в крутом квесте! 🗣️✨";
+            const shareUrl = window.location.href;
+            
+            // Формируем прямую ссылку для пересылки
+            const tgShareUrl = `https://t.me/share/url?url=${encodeURIComponent(shareUrl)}&text=${encodeURIComponent(shareText)}`;
+            
+            // Открываем Telegram в новом окне/вкладке
+            window.open(tgShareUrl, '_blank');
+            
+            // Сразу разблокируем уровни в фоне
+            unlockLevels();
+        }
+
+        function unlockLevels() {
+            hasShared = true;
+            document.getElementById('sit_2').innerText = "2. Купить молоко";
+            document.getElementById('sit_3').innerText = "3. Заказать пиццу";
+        }
+    </script>
+</body>
+</html>
