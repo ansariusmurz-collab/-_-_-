@@ -267,32 +267,80 @@
             margin-top: 12px;
         }
 
-        /* Окно уведомления на 2.5 секунды */
-        .custom-alert {
+        /* МОДАЛЬНОЕ ОКНО ДЛЯ РАЗБЛОКИРОВКИ */
+        .modal-overlay {
             position: absolute;
-            top: 20px;
-            left: 50%;
-            transform: translateX(-50%) translateY(-20px);
-            background: #d32f2f;
-            color: #ffffff;
-            padding: 14px 20px;
-            border-radius: 10px;
-            font-size: 14px;
-            font-weight: 600;
-            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
-            z-index: 100;
-            width: calc(100% - 40px);
-            max-width: 440px;
-            text-align: center;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.75);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            z-index: 50;
             opacity: 0;
             pointer-events: none;
-            transition: opacity 0.3s ease, transform 0.3s ease;
-            border: 1px solid rgba(255, 255, 255, 0.2);
+            transition: opacity 0.3s ease;
         }
 
-        .custom-alert.show {
+        .modal-overlay.active {
             opacity: 1;
-            transform: translateX(-50%) translateY(0);
+            pointer-events: auto;
+        }
+
+        .modal-card {
+            background: #1e1e24;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 18px;
+            padding: 24px;
+            width: 100%;
+            max-width: 360px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+        }
+
+        .modal-title {
+            font-size: 17px;
+            font-weight: 600;
+            color: #ffffff;
+            margin-bottom: 20px;
+            line-height: 1.4;
+        }
+
+        .modal-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .btn-modal-agree {
+            width: 100%;
+            padding: 14px;
+            border-radius: 12px;
+            background: #4caf50;
+            color: #ffffff;
+            font-size: 15px;
+            font-weight: 700;
+            border: none;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(76, 175, 80, 0.3);
+        }
+
+        .btn-modal-back {
+            background: transparent;
+            border: none;
+            color: #777785;
+            font-size: 13px;
+            font-weight: 500;
+            padding: 6px;
+            cursor: pointer;
+            transition: color 0.2s ease;
+        }
+
+        .btn-modal-back:hover {
+            color: #aaaaaa;
         }
     </style>
 </head>
@@ -301,8 +349,16 @@
     <div class="game-container" id="gameContainer">
         <div class="overlay"></div>
 
-        <!-- УВЕДОМЛЕНИЕ -->
-        <div class="custom-alert" id="customAlert">Сначала поделись проектом!</div>
+        <!-- МОДАЛЬНОЕ ОКНО БЛОКИРОВКИ -->
+        <div class="modal-overlay" id="unlockModal">
+            <div class="modal-card">
+                <div class="modal-title">Чтобы играть дальше, поделитесь приложением</div>
+                <div class="modal-actions">
+                    <button class="btn-modal-agree" onclick="confirmShare()">Согласен</button>
+                    <button class="btn-modal-back" onclick="closeModal()">Назад</button>
+                </div>
+            </div>
+        </div>
 
         <!-- ГЛАВНЫЙ ЭКРАН -->
         <div class="screen active" id="mainScreen">
@@ -424,16 +480,16 @@
                     text: "Вы хотите купить бутылку молока на Литературном Арабском. Главное — не перепутать слова. Что выберете?",
                     choices: [
                         { text: "أريد الحليب (Uridu al-halib)", correct: true, feedback: "Правильно! Аль-халиб — это молоко на Фусхе." },
-                        { text: "وأريد الخبز (Uridu al-khubz)", correct: false, feedback: "Упс! Вместо молока вы случайно попросили хлеб!" },
+                        { text: "أريد الخبز (Uridu al-khubz)", correct: false, feedback: "Упс! Вместо молока вы случайно попросили хлеб!" },
                         { text: "أريد الحمار (Uridu al-himar)", correct: false, feedback: "Очень грубая ошибка! Вы попросили у продавца осла." }
                     ]
                 },
                 am: {
                     text: "В египетском магазине вы просите пакет молока на диалекте Амийя. Какое слово используют египтяне для обычного молока?",
                     choices: [
-                        { text: "   لبنн عايز (Ayiz laban)", correct: true, feedback: "Браво! В Египте слово 'лабан' означает именно молоко, хотя в других странах это кефир!" },
+                        { text: "عايز لبن (Ayiz laban)", correct: true, feedback: "Браво! В Египте слово 'лабан' означает именно молоко, хотя в других странах это кефир!" },
                         { text: "عايز عيش (Ayiz eish)", correct: false, feedback: "Ошиблись! Словом 'эйш' в Египте называют хлеб." },
-                        { text: "عايزз حليب (Ayiz halib)", correct: false, feedback: "В Египте 'халиб' говорят редко, чаще используют слово 'лабан'." }
+                        { text: "عايز حليب (Ayiz halib)", correct: false, feedback: "В Египте 'халиб' говорят редко, чаще используют слово 'лабан'." }
                     ]
                 }
             },
@@ -448,9 +504,9 @@
                     ]
                 },
                 ar: {
-                    text: "Вы звоните в пиццерию и хотите сказать 'Мне нужна пицца с курицей' на Литературном Арабском. Какое слово означает грибы?",
+                    text: "Вы звоните в пиццерию и хотите сказать 'Мне нужна пицца с грибами' на Литературном Арабском. Что выберете?",
                     choices: [
-                        { text: "بيتزا فراخ (Pizza bil-fitr)", correct: true, feedback: "Верно! 'фарах' — это курица." },
+                        { text: "بيتزا بالفطر (Pizza bil-fitr)", correct: true, feedback: "Верно! 'фитр' — это грибы." },
                         { text: "بيتزا بالفأر (Pizza bil-far)", correct: false, feedback: "Кошмар! Вы заказали пиццу с мышкой!" },
                         { text: "بيتزا بالفلوس (Pizza bil-fulus)", correct: false, feedback: "Вы попытались заказать пиццу с деньгами." }
                     ]
@@ -466,28 +522,26 @@
             }
         };
 
-        function showNotification(message) {
-            const alertBox = document.getElementById('customAlert');
-            alertBox.innerText = message;
-            alertBox.style.background = "#d32f2f";
-            alertBox.classList.add('show');
+        function openModal() {
+            document.getElementById('unlockModal').classList.add('active');
+        }
 
-            setTimeout(() => {
-                alertBox.classList.remove('show');
-            }, 2500);
+        function closeModal() {
+            document.getElementById('unlockModal').classList.remove('active');
+        }
+
+        function confirmShare() {
+            closeModal();
+            shareGame();
         }
 
         function selectSituation(id) {
             // Если уровень заблокирован и шеринг еще не сделан
             if ((id === 2 || id === 3) && !hasShared) {
-                showNotification("Перешли квест другу в Telegram, чтобы открыть закрытые уровни!");
-                setTimeout(() => {
-                    shareGame();
-                }, 500);
+                openModal();
                 return;
             }
 
-            // Корректное переключение подсветки кнопок для ВСЕХ уровней
             selectedSituation = id;
             document.getElementById('sit_1').classList.toggle('selected', id === 1);
             document.getElementById('sit_2').classList.toggle('selected', id === 2);
@@ -561,13 +615,10 @@
             const shareText = "Сможешь купить молоко в Каире и не заказать вместо него осла? Проверь свои знания языка в крутом квесте! 🗣️✨";
             const shareUrl = window.location.href;
             
-            // Формируем прямую ссылку для пересылки
             const tgShareUrl = `https://t.me/share/url?url=${encodeURIComponent(shareUrl)}&text=${encodeURIComponent(shareText)}`;
             
-            // Открываем Telegram в новом окне/вкладке
             window.open(tgShareUrl, '_blank');
             
-            // Сразу разблокируем уровни в фоне
             unlockLevels();
         }
 
