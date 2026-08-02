@@ -2,27 +2,30 @@
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Лингвистический Квест</title>
+    <!-- ПОДКЛЮЧЕНИЕ TELEGRAM MINI APP SDK -->
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
     <style>
         * {
             box-sizing: border-box;
             margin: 0;
             padding: 0;
             user-select: none;
+            -webkit-tap-highlight-color: transparent;
         }
 
         body, html {
             width: 100%;
             height: 100%;
-            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
             background-color: #121214;
             color: #ffffff;
             overflow: hidden;
         }
 
         .game-container {
-            max-width: 480px;
+            max-width: 100%;
             width: 100%;
             height: 100%;
             margin: 0 auto;
@@ -33,7 +36,6 @@
             transition: background-image 0.5s ease;
             display: flex;
             flex-direction: column;
-            box-shadow: 0 0 20px rgba(0,0,0,0.8);
         }
 
         .overlay {
@@ -56,6 +58,7 @@
             flex-direction: column;
             justify-content: space-between;
             padding: 20px;
+            padding-bottom: max(20px, env(safe-area-inset-bottom));
             opacity: 0;
             pointer-events: none;
             transition: opacity 0.3s ease;
@@ -102,12 +105,12 @@
             margin-top: 4px;
         }
 
-        /* СТИЛИ ДЛЯ ЛОГОТИПА НАД УРОВНЯМИ */
+        /* ЛОГОТИП С 50% ПРОЗРАЧНОСТЬЮ */
         .logo-wrapper {
             width: 100%;
-            max-width: 140px;
+            max-width: 130px;
             margin: 0 auto 10px auto;
-            opacity: 1; /* 50% ПРОЗРАЧНОСТИ */
+            opacity: 0.5;
             display: flex;
             justify-content: center;
             align-items: center;
@@ -120,24 +123,24 @@
         }
 
         .section-title {
-            font-size: 14px;
+            font-size: 13px;
             text-transform: uppercase;
             color: #ff9800;
             font-weight: 700;
-            margin: 8px 0 8px 0;
+            margin: 6px 0;
             align-self: flex-start;
             letter-spacing: 0.5px;
         }
 
         .quest-text {
-            font-size: 17px;
+            font-size: 16px;
             line-height: 1.45;
             text-align: center;
             background: #1a1a1f; 
-            padding: 20px;
+            padding: 18px;
             border-radius: 16px;
             border: 1px solid rgba(255,255,255,0.15);
-            margin-top: 25px;
+            margin-top: 20px;
             width: 100%;
         }
 
@@ -191,12 +194,12 @@
 
         .grid-btn {
             width: 100%;
-            padding: 14px 16px;
+            padding: 12px 16px;
             border-radius: 10px;
             border: 1px solid rgba(255,255,255,0.2);
             background: #232329; 
             color: #dddddd;
-            font-size: 15px;
+            font-size: 14px;
             font-weight: 600;
             text-align: left;
             cursor: pointer;
@@ -211,7 +214,7 @@
 
         .btn-start {
             width: 100%;
-            padding: 15px;
+            padding: 14px;
             border-radius: 12px;
             background: #4caf50;
             color: #fff;
@@ -219,7 +222,7 @@
             font-weight: 700;
             border: none;
             cursor: pointer;
-            margin-top: 15px;
+            margin-top: 12px;
             box-shadow: 0 4px 15px rgba(76, 175, 80, 0.3);
         }
 
@@ -233,7 +236,7 @@
 
         .choice-btn {
             width: 100%;
-            padding: 15px 18px;
+            padding: 14px 16px;
             border-radius: 12px;
             border: 1px solid rgba(255,255,255,0.15);
             background: #25252b; 
@@ -243,7 +246,7 @@
             cursor: pointer;
         }
 
-        .choice-btn:hover {
+        .choice-btn:active {
             background: #2f2f37;
         }
 
@@ -253,7 +256,7 @@
             text-align: center;
             letter-spacing: 0.5px;
             font-family: monospace;
-            margin-top: 12px;
+            margin-top: 10px;
         }
 
         .result-box {
@@ -262,7 +265,7 @@
             padding: 24px;
             border-radius: 16px;
             text-align: center;
-            margin-top: 30px;
+            margin-top: 20px;
             width: 100%;
         }
 
@@ -290,7 +293,7 @@
             left: 0;
             width: 100%;
             height: 100%;
-            background: rgba(0, 0, 0, 0.8);
+            background: rgba(0, 0, 0, 0.85);
             display: flex;
             align-items: center;
             justify-content: center;
@@ -312,32 +315,31 @@
             border-radius: 18px;
             padding: 24px;
             width: 100%;
-            max-width: 340px;
+            max-width: 320px;
             text-align: center;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.8);
         }
 
         .modal-title {
-            font-size: 16px;
+            font-size: 15px;
             font-weight: 600;
             color: #ffffff;
-            margin-bottom: 22px;
+            margin-bottom: 20px;
             line-height: 1.4;
         }
 
         .modal-actions {
             display: flex;
             flex-direction: column;
-            gap: 12px;
+            gap: 10px;
         }
 
         .btn-modal-agree {
             width: 100%;
-            padding: 14px;
-            border-radius: 12px;
+            padding: 12px;
+            border-radius: 10px;
             background: #4caf50;
             color: #ffffff;
-            font-size: 15px;
+            font-size: 14px;
             font-weight: 700;
             border: none;
             cursor: pointer;
@@ -348,8 +350,7 @@
             border: none;
             color: #888895;
             font-size: 13px;
-            font-weight: 500;
-            padding: 8px;
+            padding: 6px;
             cursor: pointer;
         }
     </style>
@@ -359,7 +360,7 @@
     <div class="game-container" id="gameContainer">
         <div class="overlay"></div>
 
-        <!-- ОКНО ДИАЛОГА -->
+        <!-- МОДАЛЬНОЕ ОКНО -->
         <div class="modal-overlay" id="unlockModal">
             <div class="modal-card">
                 <div class="modal-title">Чтобы играть дальше, поделитесь приложением</div>
@@ -375,7 +376,7 @@
             <div class="content-wrap top-wrap">
                 <div class="promo-header">
                     <button class="btn-share" onclick="shareGame()">Переслать квест</button>
-                    <a href="https://t.me/Muslim_and_IT" target="_blank" class="tg-link">
+                    <a href="https://t.me/Muslim_and_IT" target="_blank" class="tg-link" onclick="triggerHaptic()">
                         <svg class="tg-icon" viewBox="0 0 24 24">
                             <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.64 6.8c-.15 1.58-.8 5.42-1.13 7.19-.14.75-.42 1-.68 1.03-.58.05-1.02-.38-1.58-.75-.88-.58-1.38-.94-2.23-1.5-1-.65-.35-1 .22-1.62.15-.15 2.7-2.46 2.75-2.67.01-.03.01-.15-.06-.21-.07-.06-.17-.04-.25-.02-.11.02-1.84 1.16-5.2 3.43-.49.34-.94.5-1.34.49-.45-.01-1.3-.25-1.94-.46-.78-.26-1.4-.4-1.35-.85.03-.24.35-.48.96-.74 3.76-1.63 6.27-2.71 7.53-3.23 3.58-1.48 4.32-1.74 4.81-1.75.11 0 .35.03.5.16.13.12.17.29.19.4z"/>
                         </svg>
@@ -389,7 +390,7 @@
 
             <div class="content-wrap bottom-wrap">
                 
-                <!-- ВШИТЫЙ ТВОЙ SVG ЛОГОТИП (ПРОЗРАЧНОСТЬ 50%) -->
+                <!-- ЛОГОТИП (50% прозрачности) -->
                 <div class="logo-wrapper">
                     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 650">
                       <defs>
@@ -398,7 +399,6 @@
                           <stop offset="50%" stop-color="#C5A059"/>
                           <stop offset="100%" stop-color="#8C6F32"/>
                         </linearGradient>
-
                         <linearGradient id="tealGrad" x1="0%" y1="0%" x2="100%" y2="100%">
                           <stop offset="0%" stop-color="#73BBB3"/>
                           <stop offset="100%" stop-color="#336660"/>
@@ -475,7 +475,7 @@
                     <button class="grid-btn" id="sit_3" onclick="selectSituation(3)">3. Заказать пиццу 🔒</button>
                 </div>
 
-                <div class="section-title">Шаг 2: Выберите сложность (Язык)</div>
+                <div class="section-title">Шаг 2: Сложность (Язык)</div>
                 <div class="select-grid" style="flex-direction: row; gap: 6px;">
                     <button class="grid-btn selected" id="lang_ru" onclick="selectLanguage('ru')" style="text-align:center;">Русский</button>
                     <button class="grid-btn" id="lang_ar" onclick="selectLanguage('ar')" style="text-align:center;">Арабский</button>
@@ -521,6 +521,13 @@
     </div>
 
     <script>
+        // ИНИЦИАЛИЗАЦИЯ TELEGRAM WEB APP
+        const tg = window.Telegram?.WebApp;
+        if (tg) {
+            tg.ready();
+            tg.expand(); // Разворачиваем на весь экран
+        }
+
         let selectedSituation = 1;
         let selectedLanguage = 'ru';
         let pendingSituation = null;
@@ -613,7 +620,14 @@
             }
         };
 
+        function triggerHaptic() {
+            if (tg?.HapticFeedback) {
+                tg.HapticFeedback.impactOccurred('light');
+            }
+        }
+
         function selectSituation(id) {
+            triggerHaptic();
             if ((id === 2 || id === 3) && !hasShared) {
                 pendingSituation = id;
                 document.getElementById('unlockModal').classList.add('active');
@@ -631,11 +645,13 @@
         }
 
         function closeModal() {
+            triggerHaptic();
             document.getElementById('unlockModal').classList.remove('active');
             pendingSituation = null;
         }
 
         function confirmShare() {
+            triggerHaptic();
             closeModal();
             shareGame();
             
@@ -647,6 +663,7 @@
         }
 
         function selectLanguage(lang) {
+            triggerHaptic();
             selectedLanguage = lang;
             document.getElementById('lang_ru').classList.toggle('selected', lang === 'ru');
             document.getElementById('lang_ar').classList.toggle('selected', lang === 'ar');
@@ -654,6 +671,7 @@
         }
 
         function startGame() {
+            triggerHaptic();
             const data = questMatrix[selectedSituation];
             const currentQuest = data[selectedLanguage];
             
@@ -680,15 +698,18 @@
         }
 
         function selectChoice(choice) {
+            triggerHaptic();
             const scoreValue = document.getElementById('scoreValue');
             const resultStatus = document.getElementById('resultStatus');
             const resultFeedback = document.getElementById('resultFeedback');
 
             if (choice.correct) {
+                if (tg?.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
                 scoreValue.innerText = "1 / 1";
                 scoreValue.style.color = "#4caf50";
                 resultStatus.innerText = "Язык сдан! 🎓";
             } else {
+                if (tg?.HapticFeedback) tg.HapticFeedback.notificationOccurred('error');
                 scoreValue.innerText = "0 / 1";
                 scoreValue.style.color = "#f44336";
                 resultStatus.innerText = "Провал! 💥";
@@ -699,6 +720,7 @@
         }
 
         function toMainMenu() {
+            triggerHaptic();
             gameContainer.style.backgroundImage = "url('фон4.png')";
             switchScreen('mainScreen');
         }
@@ -709,12 +731,18 @@
         }
 
         function shareGame() {
+            triggerHaptic();
             const shareText = "Сможешь купить молоко в Каире и не заказать вместо него осла? Проверь свои знания языка в крутом квесте! 🗣️✨";
-            const shareUrl = window.location.href;
-            
-            const tgShareUrl = `https://t.me/share/url?url=${encodeURIComponent(shareUrl)}&text=${encodeURIComponent(shareText)}`;
-            
-            window.open(tgShareUrl, '_blank');
+            const appUrl = "https://t.me/ИМЯ_ВАШЕГО_БОТА/app"; // Замени на ссылку своего бота/аппа
+
+            if (tg && tg.shareUrl) {
+                // Родной метод Telegram для вызова окна шеринга
+                tg.shareUrl(appUrl, shareText);
+            } else {
+                // Резервный способ для внешнего браузера
+                const tgShareUrl = `https://t.me/share/url?url=${encodeURIComponent(appUrl)}&text=${encodeURIComponent(shareText)}`;
+                window.open(tgShareUrl, '_blank');
+            }
             
             unlockLevels();
         }
